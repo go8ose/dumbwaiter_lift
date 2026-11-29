@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.scripts]
-dumbwaiter_lift = "dumb_waiter:main_cli"
+dumbwaiter_lift_gpiozero = "dumb_waiter.__main__:main_gpiozero"
 
 [project.urls]
 Homepage = "https://github.com/go8ose/dumbwaiter_lift"
