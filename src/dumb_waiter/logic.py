@@ -45,7 +45,10 @@ class LiftLogicMachine(StateMachine):
     lowering = State(enter="start_lowering", exit="stop")
 
     # Define the transitions
-    initialise = turned_on.to(stopped)
+    initialise = \
+          turned_on.to(stopped_at_top, cond="is_top_limit_active") \
+        | turned_on.to(stopped_at_bottom, cond="is_bottom_limit_active") \
+        | turned_on.to(stopped)
     # call, i.e. the call button was pushed.
     call = stopped.to.itself(cond="not safe_to_move", after='log_unsafe_to_move') \
         | stopped.to(lowering, cond="safe_to_move") \

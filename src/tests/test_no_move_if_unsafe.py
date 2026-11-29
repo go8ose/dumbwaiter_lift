@@ -1,49 +1,36 @@
-from unittest import IsolatedAsyncioTestCase
-import asyncio
-from dataclasses import dataclass
+import pytest
 
-import dumb_waiter
-from dumb_waiter.io import OutputFactory, InputFactory
+from .test_fixtures import fake_lift, fake_lift_model
 
-output = False
+@pytest.mark.asyncio
+async def test_unknown_position_move_down(fake_lift):
 
-@dataclass
-class FakePin:
-    value: int
+    # Initially stopped
+    assert fake_lift.current_state_value == 'stopped'
+    
+    # Check if upper door is open, the lift doesn't move
+    fake_lift.model.upper_door_closed.off()
+    fake_lift.call(None)
+    assert fake_lift.current_state_value == 'stopped'
 
-class TestDoorsOpen(IsolatedAsyncioTestCase):
-    '''i.e. the estop is showing it's off, but the doors are not shut'''
+    # Check if lower door is open, the lift doesn't move
+    fake_lift.model.upper_door_closed.on()
+    fake_lift.model.lower_door_closed.off()
+    fake_lift.call(None)
+    assert fake_lift.current_state_value == 'stopped'
+    
+    # Check if both doors are open the lift doesn't move
+    fake_lift.model.upper_door_closed.off()
+    fake_lift.model.lower_door_closed.off()
+    fake_lift.call(None)
+    assert fake_lift.current_state_value == 'stopped'
 
-    def output_fired(self):
-        output = True
+    # Check if the lift will move if we close both doors and call it
+    fake_lift.model.upper_door_closed.on()
+    fake_lift.model.lower_door_closed.on()
+    fake_lift.call(None)
+    assert fake_lift.current_state_value == 'lowering'
 
-    def setUp(self):
-        ofact = OutputFactory(comms=None)
-        ifact = InputFactory(comms=None)
-        lift = dumb_waiter.lift(
-            raise_lift=ofact(name='Raise Lift', callback=self.output_fired),
-            lower_lift=ofact(name='Lower Lift', callback=self.output_fired),
-            lock_doors=ofact(name='Lock Doors', callback=self.output_fired),
-            call_button=ifact(name='Call Button', default=FakePin(False), kind='Button'),
-            limit_top=ifact(name='Limit Top', default=None),
-            limit_bottom=ifact(name='Limit Bottom', default=None),
-            door_closed_level1=ifact(name='Door Closed Level1', default=None),
-            door_closed_ground=ifact(name='Door Closed Ground', default=None),
-            estop=ifact(name='EStop', default=None),
-        )
-        self.lift = lift
-
-
-
-    async def test_no_move_while_doors_open(self):
-        pb=FakePin(value=True)
-        estop=FakePin(value=True)
-        asyncio.create_task(self.lift.main())
-        self.lift.estop(estop)
-        await asyncio.sleep(1)
-        self.lift.call_button(pb)
-        await asyncio.sleep(1)
-        self.assertEqual(output,False)
 
 
 if __name__ == '__main__':
