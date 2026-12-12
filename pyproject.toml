@@ -20,13 +20,14 @@ classifiers = [
     "Topic :: Home Automation",
 ]
 dependencies = [
-    "gpiozero>=2.0.1",
-    'lgpio>=0.2.2.0; platform_system == "Linux" ',
     "python-statemachine>=2.5.0"
 ]
 
 [project.scripts]
-dumbwaiter_lift_gpiozero = "dumb_waiter.__main__:main_gpiozero"
+dumbwaiter_lift_gpiod = "dumb_waiter.io_gpiod:main_gpiod"
+simple_led_blink = "simple_led_blink:main"
+simple_button = "simple_button:main"
+simple_edge_button = "simple_edge_button:main"
 
 [project.urls]
 Homepage = "https://github.com/go8ose/dumbwaiter_lift"
@@ -41,3 +42,6 @@ dev = [
     "pytest-asyncio>=1.5.0",
 ]
 
+gpiod = [
+    'gpiod>=0.2.2.0; platform_system == "Linux" ',
+]

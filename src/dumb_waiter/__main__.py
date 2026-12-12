@@ -161,4 +161,17 @@ def main_gpiozero():
     asyncio.run(start(args, OutPin, InPin))
 
 def main_gpiod():
-    asyncio.run(main(sys.argv))
+    from dumb_waiter.io_gpiod import OutPin, InPin
+
+    parser = argparse.ArgumentParser(prog='lift control logic')
+    parser.add_argument('-d', '--debug', action='store_true')
+    parser.add_argument('--safety-timer', action='store_true', default=23)
+    parser.add_argument('--check-io', action='store_true', default=False,
+        help="""Before starting the logic to drive the lift prompt the user and check each input""")
+    args = parser.parse_args()
+
+    if args.debug:
+        logging.basicConfig(level=logging.DEBUG)
+    else:
+        logging.basicConfig(level=logging.INFO)
+    asyncio.run(start(args, OutPin, InPin))

@@ -1,25 +1,35 @@
 import sys
 import argparse
-from gpiozero import Button, DigitalInputDevice
 from time import sleep
 import asyncio
 
-async def run(button):
+import gpiod
+
+async def run(lines):
+    values = lines.get_values()
+    print(f"{values}")
     while True:
-        print(f"{button.value}")
         await asyncio.sleep(1)
+        new_values = lines.get_values()
+        if new_values != values:
+            print(f"{values}")
+        values = new_values
 
-def main(argv):
+
+def main(argv=None):
     parser = argparse.ArgumentParser(
-                    prog='simple_led_blink',
-                    description='Makes a LED blink on a raspberry PI (turns a gpio pin on and off)',)
-    parser.add_argument('channel', type=int)
-    args = parser.parse_args(argv[1:])
+                    prog='simple_button',
+                    description='repeatedly prints the value of an input, when it changes',)
+    parser.add_argument('--chip', default='/dev/gpiochip15')
+    parser.add_argument('line')
+    args = parser.parse_args(argv)
     
-    #button = Button(args.channel, pull_up=True)
-    button = DigitalInputDevice(args.channel, pull_up=True)
+    chip = gpiod.Chip(args.chip)
+    line = gpiod.find_line(args.line)
+    lines = chip.get_lines([line.offset()])
+    lines.request(consumer='simple_button', type=gpiod.LINE_REQ_DIR_IN, default_vals=[0])
 
-    asyncio.run(run(button))
+    asyncio.run(run(lines))
 
 
 if __name__ == '__main__':
