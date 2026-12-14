@@ -16,6 +16,7 @@ name = "dumb-waiter"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "gpiod", marker = "sys_platform == 'linux'" },
     { name = "python-statemachine" },
 ]
 
@@ -24,19 +25,18 @@ dev = [
     { name = "pytest" },
     { name = "pytest-asyncio" },
 ]
-gpiod = [
-    { name = "gpiod", marker = "sys_platform == 'linux'" },
-]
 
 [package.metadata]
-requires-dist = [{ name = "python-statemachine", specifier = ">=2.5.0" }]
+requires-dist = [
+    { name = "gpiod", marker = "sys_platform == 'linux'", specifier = ">=0.2.2.0" },
+    { name = "python-statemachine", specifier = ">=2.5.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
 ]
-gpiod = [{ name = "gpiod", marker = "sys_platform == 'linux'", specifier = ">=0.2.2.0" }]
 
 [[package]]
 name = "gpiod"
