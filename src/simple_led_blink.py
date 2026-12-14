@@ -13,16 +13,18 @@ def main(argv=None):
     parser.add_argument('line')
     args = parser.parse_args(argv)
     
-    chip = gpiod.Chip(args.chip)
-    line = gpiod.find_line(args.line)
-    lines = chip.get_lines([line.offset()])
-    lines.request(consumer='simple_led_blink', type=gpiod.LINE_REQ_DIR_OUT, default_vals=[0])
+    with gpiod.Chip(args.chip) as chip:
+        config = {
+            args.line: gpiod.LineSettings(direction = gpiod.line.Direction.OUTPUT)
+        }
+        lines = chip.request_lines(config=config, consumer='simple_led_blink')
+        breakpoint()
 
-    while True:
-        lines.set_values([1])
-        sleep(args.sleep)
-        lines.set_values([0])
-        sleep(args.sleep)
+        while True:
+            lines.set_value(args.line, gpiod.line.Value.ACTIVE)
+            sleep(args.sleep)
+            lines.set_value(args.line, gpiod.line.Value.INACTIVE)
+            sleep(args.sleep)
 
 if __name__ == '__main__':
     main(sys.argv)
