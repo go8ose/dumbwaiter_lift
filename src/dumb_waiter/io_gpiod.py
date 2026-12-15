@@ -1,83 +1,104 @@
-from dumb_waiter.io import Input,Output
-from dumb_waiter.__main__ import start
+from pathlib import Path
+
 import gpiod
+
+from dumb_waiter.io import Input,Output
 
 class OutPin(Output):
     def __init__(self, pin, initial_value=False, active_high=True):
-        self.dev = OutputDevice(pin=pin, initial_value=initial_value, active_high=active_high)
+        self.dev = pin
 
     @property
     def value(self):
-        return self.dev.value
+        ...
 
     def on(self):
-        self.dev.on()
+        ...
 
     def off(self):
-        self.dev.off()
+        ...
 
 class InPin(Input):
     def __init__(self, pin, pull_up = False):
-        self.dev = Button(pin=pin, bounce_time=0.01, pull_up=pull_up)
-        self.main_loop = asyncio.get_running_loop()
+        self.dev = pin
+        ...
 
     def __call__(self):
-        return self.dev.value
+        ...
 
     @property
     def falling_edge_callback(self):
-        return self.dev.when_deactivated
+        ...
 
     @falling_edge_callback.setter
     def falling_edge_callback(self, value: Callable):
-        
-        # If the callback is set, we need to store it somewhere, and then setup the gpio device
-        # to fire a callback when the event occurs. But gpio creates a new thread which executes 
-        # the callback. I want the callback to occur in the main thread.
-        self.callable_to_fire_on_falling_edge = value
-        self.dev.when_deactivated = self._falling_call_soon_wrapper
+        ... 
 
     def _falling_call_soon_wrapper(self):
-        self.main_loop.call_soon_threadsafe(self.callable_to_fire_on_falling_edge)
+        ...
 
     @property
     def rising_edge_callback(self):
-        return self.dev.when_activated
+        ...
 
     @rising_edge_callback.setter
     def rising_edge_callback(self, value: Callable):
-        
-        # If the callback is set, we need to store it somewhere, and then setup the gpio device
-        # to fire a callback when the event occurs. But gpio creates a new thread which executes 
-        # the callback. I want the callback to occur in the main thread.
-        self.callable_to_fire_on_rising_edge = value
-        self.dev.when_activated = self._rising_call_soon_wrapper
+        ...
 
     def _rising_call_soon_wrapper(self):
-        self.main_loop.call_soon_threadsafe(self.callable_to_fire_on_rising_edge)
+        ...
 
+class IO_DUMB_Exception(Exception):
+    pass
 
-def main_gpiod():
+class NoChipFound(IO_DUMB_Exception):
+    pass
 
-    parser = argparse.ArgumentParser(prog='lift control logic')
-    parser.add_argument('-d', '--debug', action='store_true')
-    parser.add_argument('--safety-timer', action='store_true', default=23)
-    parser.add_argument('--gpiod-chip', default='/dev/gpiochip15')
-    parser.add_argument('--check-io', action='store_true', default=False,
-        help="""Before starting the logic to drive the lift prompt the user and check each input""")
-    args = parser.parse_args()
+lines_wanted = (
+    'GPIO2',
+    'GPIO3',
+    'GPIO4',
+    'GPIO5',
+    'GPIO6',
+    'GPIO7',
+    'GPIO8',
+    'GPIO9',
+    'GPIO10',
+    'GPIO11',
+    'GPIO12',
+    'GPIO13',
+    'GPIO14',
+    'GPIO15',
+    'GPIO16',
+    'GPIO17',
+    'GPIO18',
+    'GPIO19',
+    'GPIO20',
+    'GPIO21',
+    'GPIO22',
+    'GPIO23',
+    'GPIO24',
+    'GPIO25',
+    'GPIO26',
+)
+def find_chip():
+    "Look for /dev/gpiochip* devices, and work out which one is likely the GPIO device we want"
+    for chip_path in Path('/dev').glob('gpiochip*'):
+        with gpiod.Chip(str(chip_path)) as chip:
+            chip_info = chip.get_info()
+            chip_dict = {}
+            chip_names = set()
+            for line_num in range(0, chip_info.num_lines):
+                chip_dict[line_num] = get_line_info(line_num)
+                chip_names.add(chip_dict[line_num].name)
 
-    if args.debug:
-        logging.basicConfig(level=logging.DEBUG)
-    else:
-        logging.basicConfig(level=logging.INFO)
-    with gpiod.chip(args.gpid_chip) as chip:
+            line_count_found = 0
+            for q in lines_wanted:
+                if q in chip_names:
+                    line_count_found += 1
 
-        input_offsets = []
-        output_offsets = []
-        input_lines = chip.get_lines(input_offsets)
-        ouput_lines = chip.get_lines(output_offsets)
-        input_lines.request(consumer=sys.argv[0], type=gpiod.LINE_REQ_DIR_IN)
-        output_lines.request(consumer=sys.argv[0], type=gpiod.LINE_REQ_DIR_OUT)
+            if line_count_found > len(lines_wanted)*0.8:
+                return chip_path
 
-        asyncio.run(start(args, OutPin, InPin))
+    raise NoChipFound()
+
