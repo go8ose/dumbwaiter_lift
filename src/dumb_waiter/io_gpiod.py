@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Callable
 
 import gpiod
 
@@ -89,7 +90,7 @@ def find_chip():
             chip_dict = {}
             chip_names = set()
             for line_num in range(0, chip_info.num_lines):
-                chip_dict[line_num] = get_line_info(line_num)
+                chip_dict[line_num] = chip.get_line_info(line_num)
                 chip_names.add(chip_dict[line_num].name)
 
             line_count_found = 0
@@ -98,7 +99,7 @@ def find_chip():
                     line_count_found += 1
 
             if line_count_found > len(lines_wanted)*0.8:
-                return chip_path
+                return str(chip_path)
 
     raise NoChipFound()
 
