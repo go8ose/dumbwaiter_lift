@@ -8,6 +8,7 @@ To use this software you should: (this is an aspirational series of steps, they 
  1. Install uv, see https://docs.astral.sh/uv/
  2. clone the repo to your raspberry pi, preferably into ~/dumbwaiter_lift
  3. Use UV to Install python and dependencies
+    1. Install the system dependencies uv will need to install lgpio. Run `sudo apt install swig python3-dev`
     1. Change into the directory for the git clone, i.e. run: cd ~/dumbwaiter_lift
     1. Run: uv sync
  4. run the lift software by running: uv run dumbwaiter_lift
