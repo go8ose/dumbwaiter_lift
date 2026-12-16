@@ -1,5 +1,9 @@
-from dumb_waiter.io import Input,Output
+import re
+
 from gpiozero import DigitalInputDevice, OutputDevice, Button
+import lgpio
+
+from dumb_waiter.io import Input,Output
 
 class OutPin(Output):
     def __init__(self, pin, initial_value=False, active_high=True):
@@ -54,3 +58,58 @@ class InPin(Input):
 
     def _rising_call_soon_wrapper(self):
         self.main_loop.call_soon_threadsafe(self.callable_to_fire_on_rising_edge)
+
+lines_wanted = (
+    'GPIO2',
+    'GPIO3',
+    'GPIO4',
+    'GPIO5',
+    'GPIO6',
+    'GPIO7',
+    'GPIO8',
+    'GPIO9',
+    'GPIO10',
+    'GPIO11',
+    'GPIO12',
+    'GPIO13',
+    'GPIO14',
+    'GPIO15',
+    'GPIO16',
+    'GPIO17',
+    'GPIO18',
+    'GPIO19',
+    'GPIO20',
+    'GPIO21',
+    'GPIO22',
+    'GPIO23',
+    'GPIO24',
+    'GPIO25',
+    'GPIO26',
+)
+
+def find_chip():
+    "Look for /dev/gpiochip* devices, and work out which one is likely the GPIO device we want"
+    end_digits_re = re.compile(r''.*?([0-9]+)$'')
+    for chip_path in Path('/dev').glob('gpiochip*'):
+        chip_number = int(end_digits_re.match(str(chip_path)).group(1))
+        chip_handle = lgpio.gpiochip_open(chip_number)
+        if chip_handle < 0:
+            continue
+        try:
+            chip_info_result = gpio_get_chip_info(chip_handle)
+            if isinstance(chip_info_result, int) and chip_info_result < 0:
+                # I could log the failure code... but the code just wants to
+                # find the right chip, so let's not care about why this failed.
+                continue
+            chip_ok_status, number_of_lines, chip_name, chip_label = chip_info_result
+            for line_number in number_of_lines:
+                line_info_result = gpio_get_line_info(chip_handle, line_number)
+                if isinstance(line_info_result, int) and line_info_result < 0:
+                    # I could log the failure code... but the code just wants to
+                    # find the right chip, so let's not care about why this failed.
+                    continue
+                line_okay_status, GPIO_number, line_flags, line_name, line_user = line_info_result
+                print(f'chip_name:{chip_name} chip_label:{chip_label} line_name:{line_name} line_user:{line_user}')
+
+        finally:
+            lgpio.gpiochip_close(chip_handle)
