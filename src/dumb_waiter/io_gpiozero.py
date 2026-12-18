@@ -1,4 +1,6 @@
 import re
+from typing import Callable
+from pathlib import Path
 
 from gpiozero import DigitalInputDevice, OutputDevice, Button
 import lgpio
@@ -89,27 +91,31 @@ lines_wanted = (
 
 def find_chip():
     "Look for /dev/gpiochip* devices, and work out which one is likely the GPIO device we want"
-    end_digits_re = re.compile(r''.*?([0-9]+)$'')
+    end_digits_re = re.compile(r'.*?([0-9]+)$')
     for chip_path in Path('/dev').glob('gpiochip*'):
         chip_number = int(end_digits_re.match(str(chip_path)).group(1))
+        print(f"{chip_path} {chip_number}")
         chip_handle = lgpio.gpiochip_open(chip_number)
         if chip_handle < 0:
             continue
         try:
-            chip_info_result = gpio_get_chip_info(chip_handle)
+            chip_info_result = lgpio.gpio_get_chip_info(chip_handle)
             if isinstance(chip_info_result, int) and chip_info_result < 0:
                 # I could log the failure code... but the code just wants to
                 # find the right chip, so let's not care about why this failed.
                 continue
             chip_ok_status, number_of_lines, chip_name, chip_label = chip_info_result
-            for line_number in number_of_lines:
-                line_info_result = gpio_get_line_info(chip_handle, line_number)
+            print(f'{chip_name} {chip_label} has {number_of_lines} lines')
+            print('-----')
+            for line_number in range(0,number_of_lines):
+                line_info_result = lgpio.gpio_get_line_info(chip_handle, line_number)
                 if isinstance(line_info_result, int) and line_info_result < 0:
                     # I could log the failure code... but the code just wants to
                     # find the right chip, so let's not care about why this failed.
                     continue
                 line_okay_status, GPIO_number, line_flags, line_name, line_user = line_info_result
-                print(f'chip_name:{chip_name} chip_label:{chip_label} line_name:{line_name} line_user:{line_user}')
+                print(f'{line_name} line_user:{line_user}')
+            print()
 
         finally:
             lgpio.gpiochip_close(chip_handle)

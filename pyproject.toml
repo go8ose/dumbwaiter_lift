@@ -27,7 +27,7 @@ dependencies = [
 
 [project.scripts]
 dumbwaiter_lift = "dumb_waiter.__main__:main_gpiozero"
-find_chip = "dumb_waiter.ip_gpiozero:find_chip"
+find_chip = "dumb_waiter.io_gpiozero:find_chip"
 simple_led_blink = "simple_led_blink:main"
 simple_button = "simple_button:main"
 simple_edge_button = "simple_edge_button:main"
