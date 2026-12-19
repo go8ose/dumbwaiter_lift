@@ -3,6 +3,7 @@ from typing import Callable
 from pathlib import Path
 from functools import cache
 import logging
+import asyncio
 
 from gpiozero import DigitalInputDevice, OutputDevice, Button
 import lgpio
@@ -74,7 +75,6 @@ def find_chip():
                 if line_name in lines_wanted:
                     wanted_line_count += 1
                 logger.debug(f'{line_name} line_user:{line_user}')
-            logger.debug()
 
             if wanted_line_count > len(lines_wanted) * 0.8:
                 return chip_number
