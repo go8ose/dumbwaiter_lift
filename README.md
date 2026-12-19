@@ -25,4 +25,6 @@ To use this software you should: (this is an aspirational series of steps, they 
 Once you are happy with it working you could copy the systemd-user.service file to ~/.config/systemd/user/dumb-waiter.service, and then run 'systemctl --user start dumb-waiter.service'.
 After you have don that run `journalctl --user -u dumb-waiter.service -f` to see the log output from the script.
 
-If you are developing on this software you should run: uv sync --dev
+If you are developing on this software
+ * To update the dependencies run: `uv sync --dev`
+ * To run the code directly run: `uv run dumbwaiter_lift`
