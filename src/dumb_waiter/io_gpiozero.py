@@ -41,7 +41,7 @@ lines_wanted = (
     'GPIO26',
 )
 
-@cache()
+@cache
 def find_chip():
     "Look for /dev/gpiochip* devices, and work out which one is likely the GPIO device we want"
     end_digits_re = re.compile(r'.*?([0-9]+)$')
