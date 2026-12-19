@@ -79,7 +79,7 @@ async def start(args, OutPin, InPin):
         answer = ''
         # todo loop for right answer?
         while answer.lower() not in ('u', 'd', 'up', 'down'):
-            answer = await ainput('We will move the lift for a short timer. Do you want it to move up or down? (Please enter "u" or "d") ')
+            answer = await ainput('We will move the lift for a short time. Do you want it to move up or down? (Please enter "u" or "d") ')
 
         motor_check_duration = 4
         direction = 'up' if answer in ['u', 'up'] else 'down'
