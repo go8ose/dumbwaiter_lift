@@ -51,6 +51,8 @@ class LiftLogicMachine(StateMachine):
         | turned_on.to(stopped)
     # call, i.e. the call button was pushed.
     call = stopped.to.itself(cond="not safe_to_move", after='log_unsafe_to_move') \
+        | stopped_at_top.to.itself(cond="not safe_to_move", after='log_unsafe_to_move') \
+        | stopped_at_bottom.to.itself(cond="not safe_to_move", after='log_unsafe_to_move') \
         | stopped.to(lowering, cond="safe_to_move") \
         | stopped_at_top.to(lowering, cond="is_top_limit_active and safe_to_move") \
         | stopped_at_bottom.to(rising, cond="is_bottom_limit_active and safe_to_move") \
