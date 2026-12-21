@@ -12,6 +12,15 @@
             "console": "integratedTerminal",
             "args": "${command:pickArgs}",
             "env": {"GPIOZERO_PIN_FACTORY": "mock",},
+        },
+        {
+            "name": "Python Debugger: Current File no Arguments",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+//            "args": "${command:pickArgs}",
+            "env": {"GPIOZERO_PIN_FACTORY": "mock",},
         }
     ]
 }

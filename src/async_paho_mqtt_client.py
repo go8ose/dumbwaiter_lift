@@ -26,7 +26,7 @@ class AsyncClient:
         certfile=None,
         keyfile=None,
         cert_reqs=ssl.CERT_NONE,
-        tls_version=ssl.PROTOCOL_TLSv1_2,
+        tls_version=ssl.PROTOCOL_TLS,
         ciphers=None,
         state_key="state",
         loop=None,
@@ -41,7 +41,9 @@ class AsyncClient:
         self.reconnect_interval = reconnect_interval
         self._reconnector_loop = None
         self.client_id = client_id or None
-        self.client = client or paho.Client(self.client_id)
+        # With paho 2.0.0 there was a breaking change. All users of Client must
+        # add CallbackAPIVersion.VERSION1 as the first argument to Client.
+        self.client = client or paho.Client(paho.CallbackAPIVersion.VERSION1, self.client_id)
         
         if tls:
             self.client.tls_set(ca_certs, certfile, keyfile, 
@@ -190,7 +192,7 @@ class AsyncClient:
         self.logger.info("Stopped")
 
     async def publish(self, topic, payload, **kwargs):
-        self.client.publish(f"{self.client_id}/{topic}", payload, **kwargs)
+        return self.client.publish(f"{topic}", payload, **kwargs)
 
     @staticmethod
     def timestamp():

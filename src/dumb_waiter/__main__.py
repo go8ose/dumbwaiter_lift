@@ -12,6 +12,7 @@ try:
     from dumb_waiter.io_gpiozero import OutPin, InPin
 except ImportError:
     from dumb_waiter.io_fake import OutPin, InPin
+from dumb_waiter.comms import Comms
 
 @dataclasses.dataclass
 class Pins:   
@@ -49,39 +50,42 @@ async def get_pins():
 
 
 async def start(safety_timer):
-    pins = await get_pins()
 
-    model = LiftLogicModel(
-        estop1=pins.pinI_estop_top,
-        estop2=pins.pinI_estop_bottom,
-        lower_limit=pins.pinI_lower_limit,
-        upper_limit=pins.pinI_upper_limit,
-        upper_door_closed=pins.pinI_door_closed_level1,
-        lower_door_closed=pins.pinI_door_closed_ground,
-        raise_lift=pins.pinO_drive_lift_up,
-        lower_lift=pins.pinO_drive_lift_down,
-        lock_door_top=pins.pinO_lock_door_top,
-        lock_door_bottom=pins.pinO_lock_door_bottom,
-        #TODO: use argparser paramter
-        safety_time=safety_timer,
-    )
-    llm = LiftLogicMachine(model)
-    
-    # Wire up the triggers to the lift logic
-    pins.pinI_call_pb_top.falling_edge_callback = lambda: llm.call()
-    pins.pinI_call_pb_bottom.falling_edge_callback = lambda: llm.call()
-    pins.pinI_lower_limit.rising_edge_callback = lambda: llm.stop_lowering()
-    pins.pinI_upper_limit.rising_edge_callback = lambda: llm.stop_rising()
-    pins.pinI_door_closed_level1.falling_edge_callback = lambda: llm.door_opens()
-    pins.pinI_door_closed_ground.falling_edge_callback = lambda: llm.door_opens()
-    pins.pinI_estop_top.rising_edge_callback = lambda: llm.estop_pressed()
-    pins.pinI_estop_bottom.rising_edge_callback = lambda: llm.estop_pressed()
+    with Comms(host) as comms:
+        pins = await get_pins()
+
+        model = LiftLogicModel(
+            estop1=pins.pinI_estop_top,
+            estop2=pins.pinI_estop_bottom,
+            lower_limit=pins.pinI_lower_limit,
+            upper_limit=pins.pinI_upper_limit,
+            upper_door_closed=pins.pinI_door_closed_level1,
+            lower_door_closed=pins.pinI_door_closed_ground,
+            raise_lift=pins.pinO_drive_lift_up,
+            lower_lift=pins.pinO_drive_lift_down,
+            lock_door_top=pins.pinO_lock_door_top,
+            lock_door_bottom=pins.pinO_lock_door_bottom,
+            #TODO: use argparser paramter
+            safety_time=safety_timer,
+        )
+        llm = LiftLogicMachine(model)
+        
+        # Wire up the triggers to the lift logic
+        pins.pinI_call_pb_top.falling_edge_callback = lambda: llm.call()
+        pins.pinI_call_pb_bottom.falling_edge_callback = lambda: llm.call()
+        pins.pinI_lower_limit.rising_edge_callback = lambda: llm.stop_lowering()
+        pins.pinI_upper_limit.rising_edge_callback = lambda: llm.stop_rising()
+        pins.pinI_door_closed_level1.falling_edge_callback = lambda: llm.door_opens()
+        pins.pinI_door_closed_ground.falling_edge_callback = lambda: llm.door_opens()
+        pins.pinI_estop_top.rising_edge_callback = lambda: llm.estop_pressed()
+        pins.pinI_estop_bottom.rising_edge_callback = lambda: llm.estop_pressed()
 
 
     try:
         llm.initialise()
         while True:
             await asyncio.sleep(10)
+            comms.send('lift/status', pins)
     except asyncio.CancelledError:
         logging.warning("Ctrl+C received, exiting.")
         pass
