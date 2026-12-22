@@ -34,7 +34,11 @@ class Pins:
     pinI_estop_bottom: Input
 
     def pin_values(self):
-        return { name: value for (name, value) in asdict(self).items() }
+        d = {}
+        for field in self.fields():
+            value = getattr(self, field)
+            d[value.name] = value.value
+        return d
 
 async def get_pins():
    return Pins(
