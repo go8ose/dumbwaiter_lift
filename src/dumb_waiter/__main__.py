@@ -36,7 +36,7 @@ class Pins:
     def pin_values(self):
         d = {}
         for field in fields(self):
-            value = getattr(self, field)
+            value = getattr(self, field.name)
             d[value.name] = value.value
         return d
 
