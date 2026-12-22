@@ -43,7 +43,9 @@ class Comms:
         self.client.stop()
 
 
-    def __enter__(self):
+    async def __aenter__(self):
         await self.connect()
-    def __exit__(self, *args, **kwargs):
-        await self.stop()
+        return self
+
+    async def __aexit__(self, *args, **kwargs):
+        self.stop()

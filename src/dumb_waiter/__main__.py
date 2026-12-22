@@ -1,7 +1,11 @@
 import asyncio
 import logging
 import argparse
-import dataclasses
+import sys
+from typing import Callable
+from signal import pause
+from dataclasses import dataclass, asdict
+import json
 
 
 from dumb_waiter.logic import LiftLogicMachine, LiftLogicModel
@@ -14,7 +18,7 @@ except ImportError:
     from dumb_waiter.io_fake import OutPin, InPin
 from dumb_waiter.comms import Comms
 
-@dataclasses.dataclass
+@dataclass
 class Pins:   
     pinO_drive_lift_up: Output
     pinO_drive_lift_down: Output
@@ -49,9 +53,9 @@ async def get_pins():
     )
 
 
-async def start(safety_timer):
+async def start(safety_timer, mqtt_host):
 
-    with Comms(host) as comms:
+    async with Comms(mqtt_host) as comms:
         pins = await get_pins()
 
         model = LiftLogicModel(
@@ -85,7 +89,9 @@ async def start(safety_timer):
         llm.initialise()
         while True:
             await asyncio.sleep(10)
-            comms.send('lift/status', pins)
+            # asdict() doesn't seem to work on pins. There is some kind of
+            # threading lock issue.
+            await comms.send('lift/status', json.dumps(asdict(pins)))
     except asyncio.CancelledError:
         logging.warning("Ctrl+C received, exiting.")
         pass
@@ -181,6 +187,7 @@ def main_gpiozero():
     parser.add_argument('--safety-timer', action='store_true', default=23)
     parser.add_argument('--check-io', action='store_true', default=False,
         help="""Before starting the logic to drive the lift prompt the user and check each input""")
+    parser.add_argument('--mqtt-host', default='localhost')
     args = parser.parse_args()
 
     if args.debug:
