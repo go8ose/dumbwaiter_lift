@@ -4,7 +4,7 @@ import argparse
 import sys
 from typing import Callable
 from signal import pause
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, fields
 import json
 
 
@@ -35,7 +35,7 @@ class Pins:
 
     def pin_values(self):
         d = {}
-        for field in self.fields():
+        for field in fields(self):
             value = getattr(self, field)
             d[value.name] = value.value
         return d
