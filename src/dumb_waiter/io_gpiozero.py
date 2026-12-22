@@ -83,9 +83,10 @@ def find_chip():
             lgpio.gpiochip_close(chip_handle)
 
 class OutPin(Output):
-    def __init__(self, pin, initial_value=False, active_high=True):
+    def __init__(self, name, pin, initial_value=False, active_high=True):
         factory = LGPIOFactory(chip=find_chip())
         self.dev = OutputDevice(pin=pin, initial_value=initial_value, active_high=active_high, pin_factory=factory)
+        self.name = name
 
     @property
     def value(self):
@@ -98,12 +99,17 @@ class OutPin(Output):
         self.dev.off()
 
 class InPin(Input):
-    def __init__(self, pin, pull_up = False):
+    def __init__(self, name, pin, pull_up = False):
         factory = LGPIOFactory(chip=find_chip())
         self.dev = Button(pin=pin, bounce_time=0.01, pull_up=pull_up, pin_factory=factory)
         self.main_loop = asyncio.get_running_loop()
+        self.name = name
 
     def __call__(self):
+        return self.dev.value
+
+    @property
+    def value(self):
         return self.dev.value
 
     @property

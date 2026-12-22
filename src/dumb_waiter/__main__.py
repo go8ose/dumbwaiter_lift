@@ -33,23 +33,26 @@ class Pins:
     pinI_estop_top: Input
     pinI_estop_bottom: Input
 
+    def pin_values(self):
+        return { name: value for (name, value) in asdict(self).items() }
+
 async def get_pins():
    return Pins(
         # Output pins
-        pinO_drive_lift_up = OutPin("BOARD7", active_high=False),
-        pinO_drive_lift_down = OutPin("BOARD11", active_high=False),
-        pinO_lock_door_top = OutPin("BOARD31", active_high=False),
-        pinO_lock_door_bottom = OutPin("BOARD33", active_high=False),
+        pinO_drive_lift_up = OutPin("Drive lift up", "BOARD7", active_high=False),
+        pinO_drive_lift_down = OutPin("Drive lift down", "BOARD11", active_high=False),
+        pinO_lock_door_top = OutPin("Lock top door", "BOARD31", active_high=False),
+        pinO_lock_door_bottom = OutPin("Lock bottom door", "BOARD33", active_high=False),
 
         # Input pins
-        pinI_call_pb_top = InPin("BOARD13", pull_up=True),
-        pinI_call_pb_bottom = InPin("BOARD38", pull_up=True),
-        pinI_lower_limit = InPin("BOARD15", pull_up=True),
-        pinI_upper_limit = InPin("BOARD16", pull_up=True),
-        pinI_door_closed_level1 = InPin("BOARD18", pull_up=True),
-        pinI_door_closed_ground = InPin("BOARD22", pull_up=True),
-        pinI_estop_top = InPin("BOARD29", pull_up=True),
-        pinI_estop_bottom = InPin("BOARD40", pull_up=True),
+        pinI_call_pb_top = InPin("Call button, top", "BOARD13", pull_up=True),
+        pinI_call_pb_bottom = InPin("Call button, bottom", "BOARD38", pull_up=True),
+        pinI_lower_limit = InPin("Lower limit", "BOARD15", pull_up=True),
+        pinI_upper_limit = InPin("Upper limit", "BOARD16", pull_up=True),
+        pinI_door_closed_level1 = InPin("Upper door closed", "BOARD18", pull_up=True),
+        pinI_door_closed_ground = InPin("Lower door closed", "BOARD22", pull_up=True),
+        pinI_estop_top = InPin("Upper ESTOP", "BOARD29", pull_up=True),
+        pinI_estop_bottom = InPin("Lower ESTOP", "BOARD40", pull_up=True),
     )
 
 
