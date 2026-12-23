@@ -37,12 +37,12 @@ class LiftLogicMachine(StateMachine):
     "A simple lift, that moves between two floors, ground floor and level1."
 
     # Define the states
-    turned_on = State(initial=True, enter="lock_door", exit="stop")
+    turned_on = State(initial=True, enter="lock_door", exit="halt_the_lift")
     stopped = State()
     stopped_at_top = State(enter="unlock_door", exit="lock_door")
     stopped_at_bottom = State(enter="unlock_door", exit="lock_door")
-    rising = State(enter="start_rising", exit="stop")
-    lowering = State(enter="start_lowering", exit="stop")
+    rising = State(enter="start_rising", exit="halt_the_lift")
+    lowering = State(enter="start_lowering", exit="halt_the_lift")
 
     # Define the transitions
     initialise = \
@@ -62,6 +62,13 @@ class LiftLogicMachine(StateMachine):
     stop_rising = rising.to(stopped_at_top, cond="is_top_limit_active")
     # stop_lowering, i.e. the lower limit was pressed
     stop_lowering = lowering.to(stopped_at_bottom, cond="is_bottom_limit_active")
+    stop = rising.to(stopped_at_top, cond="is_top_limit_active") \
+        | lowering.to(stopped_at_bottom, cond="is_bottom_limit_active") \
+        | stopped.to.itself(internal=True) \
+        | stopped_at_top.to.itself(internal=True) \
+        | stopped_at_bottom.to.itself(internal=True) \
+        | rising.to(stopped, ) \
+        | lowering.to(stopped, )
     door_opens = rising.to(stopped) \
         | lowering.to(stopped) \
         | stopped.to.itself(internal=True) \
@@ -108,7 +115,7 @@ class LiftLogicMachine(StateMachine):
         self.model.safety_timer = create_task(run_later(delay=self.model.safety_time,callback=self.safety_timeout))
         self.model.lower_lift.on()
 
-    def stop(self):
+    def halt_the_lift(self):
         if self.model.safety_timer is not None:
             self.model.safety_timer.cancel()
             self.model.safety_timer = None

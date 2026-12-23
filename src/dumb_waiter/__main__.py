@@ -76,11 +76,16 @@ async def start(safety_timer):
     pins.pinI_estop_top.rising_edge_callback = lambda: llm.estop_pressed()
     pins.pinI_estop_bottom.rising_edge_callback = lambda: llm.estop_pressed()
 
-    llm.initialise()
-    
 
-    while True:
-        await asyncio.sleep(10)
+    try:
+        llm.initialise()
+        while True:
+            await asyncio.sleep(10)
+    except asyncio.CancelledError:
+        logging.warning("Ctrl+C received, exiting.")
+        pass
+    finally:
+        llm.stop()
 
 
 async def check_io():
