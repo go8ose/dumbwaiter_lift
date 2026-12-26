@@ -1,16 +1,17 @@
 import asyncio
 import logging
 import argparse
-import sys
-from typing import Callable
-from signal import pause
 import dataclasses
 
 
 from dumb_waiter.logic import LiftLogicMachine, LiftLogicModel
 from dumb_waiter.util import ainput
 from dumb_waiter.io import Output, Input
-from dumb_waiter.io_gpiozero import OutPin, InPin
+# Support development on non-Linux platforms.
+try:
+    from dumb_waiter.io_gpiozero import OutPin, InPin
+except ImportError:
+    from dumb_waiter.io_fake import OutPin, InPin
 
 @dataclasses.dataclass
 class Pins:   
@@ -188,3 +189,6 @@ def main_gpiozero():
         return
 
     asyncio.run(start(args.safety_timer))
+
+if __name__ == '__main__':
+    main_gpiozero()
