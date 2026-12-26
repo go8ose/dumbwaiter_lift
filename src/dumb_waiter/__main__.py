@@ -92,18 +92,19 @@ async def start(safety_timer, mqtt_host):
         pins.pinI_estop_bottom.rising_edge_callback = lambda: llm.estop_pressed()
 
 
-    try:
-        llm.initialise()
-        while True:
-            await asyncio.sleep(10)
-            # asdict() doesn't seem to work on pins. There is some kind of
-            # threading lock issue.
-            await comms.send('lift/status', json.dumps(asdict(pins)))
-    except asyncio.CancelledError:
-        logging.warning("Ctrl+C received, exiting.")
-        pass
-    finally:
-        llm.stop()
+        try:
+            llm.initialise()
+            while True:
+                dump = json.dumps(pins.pin_values())
+                if comms.connected:
+                    await comms.send('lift/status', dump)
+                logging.info(f'lift/status: {dump}')
+                await asyncio.sleep(3)
+        except asyncio.CancelledError:
+            logging.warning("Ctrl+C received, exiting.")
+            pass
+        finally:
+            llm.stop()
 
 
 async def check_io():
@@ -206,7 +207,11 @@ def main_gpiozero():
         asyncio.run(check_io())
         return
 
-    asyncio.run(start(args.safety_timer))
+    asyncio.run(start(args.safety_timer, args.mqtt_host))
+    try:
+        pass
+    except KeyboardInterrupt:
+        pass
 
 if __name__ == '__main__':
     main_gpiozero()

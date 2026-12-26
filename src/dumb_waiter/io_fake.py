@@ -7,7 +7,8 @@ def find_chip():
     return 0
 
 class OutPin(Output):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, name, *args, **kwargs):
+        self.name = name
         self.state = 0
         pass
 
@@ -22,19 +23,19 @@ class OutPin(Output):
         self.state = 0
 
 class InPin(Input):
-    def __init__(self, *args, **kwargs):
-       self.var = False
-       self.falling_edge_callback = None
-       self.rising_edge_callback = None
+    def __init__(self, name, *args, **kwargs):
+        self.name = name
+        self.value = False
+        self.falling_edge_callback = None
+        self.rising_edge_callback = None
 
     def __call__(self):
-        return self.var
+        return self.value
 
-    
     # I need a wait to change the fake input, hence below methods.
     def toggle(self):
-        old_var = self.var
-        self.var = not self.var
+        old_var = self.value
+        self.value = not self.value
         if self.falling_edge_callback is not None:
             if old_var == True:
                 self.falling_edge_callback()
@@ -43,16 +44,16 @@ class InPin(Input):
                 self.rising_edge_callback()
 
     def on(self):
-        if self.var == True:
+        if self.value == True:
             return
-        self.var = True
+        self.value = True
         if self.rising_edge_callback is not None:
             self.rising_edge_callback()
 
     def off(self):
-        if self.var == False:
+        if self.value == False:
             return
-        self.var = False
+        self.value = False
         if self.falling_edge_callback is not None:
             self.falling_edge_callback()
 

@@ -44,7 +44,7 @@ class Comms:
 
 
     async def __aenter__(self):
-        await self.connect()
+        await self.client.start()
         return self
 
     async def __aexit__(self, *args, **kwargs):
