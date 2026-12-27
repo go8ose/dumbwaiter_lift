@@ -76,7 +76,7 @@ async def start(safety_timer, mqtt_host):
             lower_lift=pins.pinO_drive_lift_down,
             lock_door_top=pins.pinO_lock_door_top,
             lock_door_bottom=pins.pinO_lock_door_bottom,
-            #TODO: use argparser paramter
+            comms=comms,
             safety_time=safety_timer,
         )
         llm = LiftLogicMachine(model)
@@ -99,7 +99,7 @@ async def start(safety_timer, mqtt_host):
                 if comms.connected:
                     await comms.send('lift/status', dump)
                 logging.info(f'lift/status: {dump}')
-                await asyncio.sleep(3)
+                await asyncio.sleep(5)
         except asyncio.CancelledError:
             logging.warning("Ctrl+C received, exiting.")
             pass

@@ -2,13 +2,14 @@ import logging
 from dataclasses import dataclass
 from typing import Optional
 
-from asyncio import Task, create_task
+from asyncio import Task, create_task, get_event_loop
 
 from statemachine import State
 from statemachine import StateMachine
 
 from .io import Input, Output
 from .util import run_later
+from .comms import Comms
 
 logger = logging.getLogger(__name__)
 
@@ -27,10 +28,12 @@ class LiftLogicModel:
     lock_door_top: Output
     lock_door_bottom: Output
 
+    comms: Comms
     safety_time: int = 23
     
     def __post_init__(self):
         self.safety_timer=None
+        self.background_tasks = set()
 
 
 class LiftLogicMachine(StateMachine):
@@ -86,6 +89,15 @@ class LiftLogicMachine(StateMachine):
 
     def on_enter_state(self, event, state):
         logging.info(f"Entering '{state.id}' state from '{event}' event.")
+        if self.model.comms.connected:
+            # Create a task to run the coroutine on the event loop soon.
+            task = create_task(self.model.comms.send('lift/state', state.id))
+            # Store a reference to the task, so it does not get prematurely garbage collected.
+            self.background_tasks.add(task)
+            # Add a done call back, so the task is discarded from the set, and
+            # the task object can then be garbage collected.
+            task.add_done_callback(background_tasks.discard)
+
 
     def is_top_limit_active(self):
         return self.model.upper_limit()
