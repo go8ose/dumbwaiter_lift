@@ -9,7 +9,7 @@ class CommsError(Exception):
     pass
 
 class Comms:
-    def __init__(self, connection_str: str):
+    def __init__(self, connection_str: str, connection_timeout=None):
         self.MQTTS_BROKER = connection_str
         client = amqtt(
             host=self.MQTTS_BROKER,
@@ -23,6 +23,7 @@ class Comms:
             #notify_birth=self.notify_birth,
         )
         self.client = client
+        self.connection_timeout = connection_timeout
 
     @property
     def connected(self):
@@ -30,7 +31,7 @@ class Comms:
 
     async def connect(self):
         await self.client.start()
-        await self.client.wait_started()
+        await self.client.wait_started(timeout=self.connection_timeout)
 
 
     async def send(self, topic: str, payload):
@@ -44,7 +45,7 @@ class Comms:
 
 
     async def __aenter__(self):
-        await self.client.start()
+        await self.connect()
         return self
 
     async def __aexit__(self, *args, **kwargs):

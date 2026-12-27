@@ -176,9 +176,12 @@ class AsyncClient:
         if self._reconnector_loop is None or self._reconnector_loop.done():
             self._reconnector_loop = self.loop.create_task(self.reconnect_loop())
 
-    async def wait_started(self):
+    async def wait_started(self, timeout=None):
         if self._reconnector_loop is not None and not self._reconnector_loop.done():
-            await asyncio.wait_for(self._reconnector_loop, None)
+            try:
+                await asyncio.wait_for(asyncio.shield(self._reconnector_loop), timeout)
+            except TimeoutError:
+                pass
 
     def stop(self):
         self.logger.info("Stopping")
