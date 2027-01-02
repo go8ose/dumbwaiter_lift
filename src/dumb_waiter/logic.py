@@ -2,7 +2,7 @@ import logging
 from dataclasses import dataclass
 from typing import Optional
 
-from asyncio import Task, create_task, get_event_loop
+from asyncio import create_task
 
 from statemachine import State
 from statemachine import StateMachine
